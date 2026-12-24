@@ -13,6 +13,10 @@ to add the repository and **Install in Jump** (`jump://addons/install?repo=...&i
 install an add-on directly without adding the repository. Desktop browsers only show the
 repository copy action and manual download links for each extension ZIP or service APK.
 
+<p align="center">
+  <img src="site/assets/jump-addons-mobile.png" alt="Jump Add-ons in Jump Browser" width="320">
+</p>
+
 ## Layout
 
 Add-on types are kept strictly separate:
