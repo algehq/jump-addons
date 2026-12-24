@@ -104,6 +104,14 @@
   display: none !important;
 }
 
+html:not(.is-android) .android-only {
+  display: none !important;
+}
+
+html.is-android .desktop-only {
+  display: none !important;
+}
+
 html {
   background: var(--bg);
   scroll-behavior: smooth;
@@ -423,9 +431,10 @@ h1 {
 
 .hero-row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-m);
+  gap: var(--space-s) var(--space-m);
   max-width: 46rem;
   margin-top: var(--space-m);
 }
@@ -436,6 +445,10 @@ h1 {
   gap: var(--space-2xs) var(--space-s);
   color: var(--ink-2);
   font-size: var(--step--1);
+}
+
+.stats span {
+  white-space: nowrap;
 }
 
 .stats b {
@@ -721,6 +734,7 @@ h1 {
 
 .card-actions {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2xs);
   margin-top: var(--space-xs);
@@ -733,7 +747,7 @@ h1 {
   justify-content: center;
   gap: 5px;
   min-height: 2.3rem;
-  padding: 0 var(--space-s);
+  padding: 0 var(--space-xs);
   border-radius: calc(var(--radius) - 3px);
   font-size: var(--step--1);
   font-weight: 600;
@@ -742,7 +756,7 @@ h1 {
 }
 
 .install-button {
-  flex: 1;
+  flex: 1 1 7rem;
   background: var(--accent-bg);
   color: var(--accent-ink);
 }
@@ -752,6 +766,7 @@ h1 {
 }
 
 .download-link {
+  flex: 1 1 6.2rem;
   border: 1px solid var(--border);
   background: var(--surface-2);
   color: var(--ink-2);
@@ -993,9 +1008,13 @@ h1 {
 
   .repo-actions {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: 1fr;
     gap: var(--space-2xs);
     padding: 0 var(--space-2xs) var(--space-2xs);
+  }
+
+  html.is-android .repo-actions {
+    grid-template-columns: 1fr 1fr;
   }
 
   .copy-button {

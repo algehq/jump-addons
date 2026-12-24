@@ -319,7 +319,7 @@
     actions.className = 'card-actions';
 
     var install = document.createElement('a');
-    install.className = 'install-button';
+    install.className = 'install-button android-only';
     install.href = 'jump://addons/install?repo=' + encodeURIComponent(repoUrl)
       + '&id=' + encodeURIComponent(addon.id);
     install.setAttribute('aria-label', 'Install ' + (addon.name || addon.id) + ' in Jump');

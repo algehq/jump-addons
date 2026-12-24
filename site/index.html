@@ -18,6 +18,13 @@
       } catch (e) {
         document.documentElement.setAttribute('data-theme', 'dark');
       }
+      try {
+        if (/Android/i.test(navigator.userAgent || '')) {
+          document.documentElement.classList.add('is-android');
+        }
+      } catch (e) {
+        // Jump-only actions stay hidden when detection fails.
+      }
     })();
   </script>
   <link rel="stylesheet" href="style.css">
@@ -85,7 +92,7 @@
               <svg class="check-icon" aria-hidden="true"><use href="#icon-check"/></svg>
               <span id="copy-label">Copy</span>
             </button>
-            <a class="open-button" id="open-repo" href="jump://addons/repo">
+            <a class="open-button android-only" id="open-repo" href="jump://addons/repo">
               <svg aria-hidden="true"><use href="#icon-arrow"/></svg>
               <span>Open in Jump</span>
             </a>
@@ -93,7 +100,8 @@
           <span class="sr-only" id="copy-status" aria-live="polite"></span>
         </div>
       </div>
-      <p class="hero-hint">Tap <strong>Open in Jump</strong> to add the repository, or add it under Settings → Add-ons → Add repository. Install an add-on directly with <strong>Install in Jump</strong> or download it manually.</p>
+      <p class="hero-hint android-only">Tap <strong>Open in Jump</strong> to add the repository, or add it under Settings → Add-ons → Add repository. Install an add-on directly with <strong>Install in Jump</strong> or download it manually.</p>
+      <p class="hero-hint desktop-only">Copy the repository URL, or download an add-on below to install manually.</p>
     </div>
   </header>
 

@@ -26,7 +26,8 @@ The same snapshot also carries the static landing page from `site/`, served at
 `https://algehq.github.io/jump-addons/`. The page loads the catalog in the browser (supporting
 both schema 1 and sharded schema 2), has no external dependencies, and builds Jump deep
 links for adding the repository (`jump://addons/repo?url=...`) and direct installation
-(`jump://addons/install?repo=...&id=...`) alongside manual download links.
+(`jump://addons/install?repo=...&id=...`) alongside manual download links; the Jump-specific
+actions are shown only on Android browsers so desktop pages stay focused on copy/download.
 
 Binaries live in shared bucket GitHub Releases on this repository, not in Git history. Each
 release bucket holds at most 50 add-ons and all of their published versions, keeping the
