@@ -4,42 +4,46 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Official add-ons for Jump Browser.">
-  <meta name="theme-color" content="#f5f6f3">
+  <meta name="theme-color" content="#191b19">
   <title>Jump Add-ons</title>
-  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/jump-icon.png" type="image/png">
   <link rel="stylesheet" href="style.css">
   <script src="app.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
 
-  <header class="topbar">
-    <div class="wrap topbar-inner">
-      <a class="brand" href="./" aria-label="Jump Add-ons home">
-        <span class="brand-mark" aria-hidden="true">J</span>
-        <span>Jump Add-ons</span>
-      </a>
-      <nav class="topnav" aria-label="Repository">
-        <a href="https://github.com/algehq/jump-addons">Source</a>
-        <a href="repo.json">repo.json</a>
-      </nav>
+  <header class="hero">
+    <div class="wrap">
+      <div class="topbar">
+        <a class="brand" href="./" aria-label="Jump Add-ons home">
+          <img src="assets/jump-icon.png" width="32" height="32" alt="">
+          <span>Jump Add-ons</span>
+        </a>
+        <nav class="topnav" aria-label="Repository">
+          <a href="https://github.com/algehq/jump-addons">Source</a>
+          <a href="repo.json">repo.json</a>
+        </nav>
+      </div>
+
+      <div class="hero-body">
+        <h1>Add-ons for Jump.</h1>
+        <div class="install">
+          <p class="install-label">Copy this URL into Jump.</p>
+          <div class="repo-bar">
+            <code id="repo-url">loading…</code>
+            <button class="copy-button" id="copy-url" type="button">
+              <span id="copy-label">Copy</span>
+            </button>
+            <span class="sr-only" id="copy-status" aria-live="polite"></span>
+          </div>
+          <p class="hint">Settings → Add-ons → Add repository</p>
+        </div>
+      </div>
     </div>
   </header>
 
   <main id="main" tabindex="-1">
-    <section class="wrap hero" aria-labelledby="page-title">
-      <h1 id="page-title">Add-ons for Jump.</h1>
-      <p class="hero-sub">Copy this URL into Jump.</p>
-      <div class="repo-bar">
-        <code id="repo-url">loading…</code>
-        <button class="copy-button" id="copy-url" type="button">
-          <span id="copy-label">Copy</span>
-        </button>
-        <span class="sr-only" id="copy-status" aria-live="polite"></span>
-      </div>
-      <p class="hint">Settings → Add-ons → Add repository</p>
-    </section>
-
     <section class="wrap catalog" aria-labelledby="catalog-title">
       <div class="catalog-head">
         <div class="catalog-title-row">

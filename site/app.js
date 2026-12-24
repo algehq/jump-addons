@@ -12,6 +12,10 @@
     network: 'Network',
     'page.scripts': 'Page scripts'
   };
+  var ICONS = {
+    extension: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 4.5h3a1.5 1.5 0 0 1 1.5 1.5v1h1.5a1.5 1.5 0 0 1 1.5 1.5v3h-1a1.5 1.5 0 0 0 0 3h1v3a1.5 1.5 0 0 1-1.5 1.5H6.5A1.5 1.5 0 0 1 5 18v-3h1a1.5 1.5 0 0 0 0-3H5V8.5A1.5 1.5 0 0 1 6.5 7H8.5V6a1.5 1.5 0 0 1 1-1.5Z"/></svg>',
+    service: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 19 7v10l-7 3.5L5 17V7l7-3.5Z"/><path d="m5 7 7 3.5L19 7M12 10.5v10"/></svg>'
+  };
 
   var repoUrl = new URL('repo.json', window.location.href).href;
   var repoUrlEl = document.getElementById('repo-url');
@@ -195,8 +199,7 @@
     var isService = addon.type === 'service';
     var icon = document.createElement('div');
     icon.className = 'entry-icon' + (isService ? ' is-service' : '');
-    icon.setAttribute('aria-hidden', 'true');
-    icon.textContent = (addon.name || addon.id).trim().charAt(0) || 'J';
+    icon.innerHTML = isService ? ICONS.service : ICONS.extension;
     article.appendChild(icon);
 
     var body = document.createElement('div');
