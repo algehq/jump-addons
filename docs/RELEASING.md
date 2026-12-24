@@ -15,11 +15,14 @@ addons/<id>.json       # per-add-on manifests, including version history
 index/...              # optional schema-2 shards (future)
 ```
 
-Binaries live in per-add-on GitHub Releases, not in Git history:
+Binaries live in shared bucket GitHub Releases, not in Git history. Each release bucket
+holds at most 50 add-ons and all of their published versions, keeping the release list small
+at hundreds or thousands of add-ons:
 
-- release tag: `addon-<id>`
+- release tag: `artifacts-000`, `artifacts-001`, ...
+- assignment: recorded as `release_tag` in the add-on's distribution manifest and never moved
 - asset name: `<id>-<versionCode>.zip` or `<id>-<versionCode>.apk`
-- asset URL: `https://github.com/algehq/jump-addons-repo/releases/download/addon-<id>/<file>`
+- asset URL: `https://github.com/algehq/jump-addons-repo/releases/download/<release_tag>/<file>`
 
 To publish, run the `Publish add-ons` workflow in the distribution repository (protected
 environment `addons-release`). It:

@@ -37,6 +37,7 @@ SERVICE_PERMISSIONS = {"page.scripts", "browser.control"}
 SOURCE_URL_BASE = "https://github.com/algehq/jump-addons/tree/main"
 MAX_SHARD_BYTES = 180 * 1024
 MAX_SHARD_ADDONS = 100
+ADDONS_PER_RELEASE_BUCKET = 50
 DEFAULT_ARTIFACT_BASE_URL = "https://github.com/algehq/jump-addons-repo/releases/download"
 
 
@@ -343,6 +344,38 @@ def write_catalog(repo_dir: Path, catalog_addons: list[dict], schema: int) -> in
     return len(shards)
 
 
+def assign_release_tags(addons: list[dict], repo_dir: Path) -> dict[str, str]:
+    """Assign each add-on to a shared artifact release bucket, persistently.
+
+    A bucket holds at most ADDONS_PER_RELEASE_BUCKET add-ons, with all of their
+    versions as immutable release assets. Existing assignments recorded in
+    distribution manifests never move, so published URLs stay stable.
+    """
+    assignments: dict[str, str] = {}
+    counts: dict[str, int] = {}
+    for meta in addons:
+        existing = read_existing_addon(repo_dir, meta["id"])
+        if existing:
+            tag = str(existing.get("release_tag", "")).strip()
+            if tag:
+                if not re.fullmatch(r"artifacts-\d{3,}", tag):
+                    raise BuildError(f"{meta['id']}: invalid release_tag in distribution manifest")
+                assignments[meta["id"]] = tag
+                counts[tag] = counts.get(tag, 0) + 1
+
+    for meta in sorted(addons, key=lambda a: a["id"].lower()):
+        addon_id = meta["id"]
+        if addon_id in assignments:
+            continue
+        number = 0
+        while counts.get(f"artifacts-{number:03d}", 0) >= ADDONS_PER_RELEASE_BUCKET:
+            number += 1
+        tag = f"artifacts-{number:03d}"
+        assignments[addon_id] = tag
+        counts[tag] = counts.get(tag, 0) + 1
+    return assignments
+
+
 def build(args: argparse.Namespace) -> int:
     addons = discover_addons()
     repo_dir = Path(args.repo_dir).resolve()
@@ -356,6 +389,7 @@ def build(args: argparse.Namespace) -> int:
         shutil.rmtree(artifacts_dir)
     artifacts_dir.mkdir(parents=True, exist_ok=True)
 
+    release_tags = assign_release_tags(addons, repo_dir)
     built: list[str] = []
     reused: list[str] = []
     catalog_addons: list[dict] = []
@@ -374,6 +408,7 @@ def build(args: argparse.Namespace) -> int:
         source = str(meta.get("source", "")).strip() or f"{SOURCE_URL_BASE}/{kind}/{slug}"
         manifest_path = repo_dir / "addons" / f"{addon_id}.json"
         existing = read_existing_addon(repo_dir, addon_id)
+        release_tag = release_tags[addon_id]
         versions: list[dict] = existing.get("versions", []) if existing else []
         current = next((v for v in versions if int(v.get("versionCode", 0)) == meta["versionCode"]), None)
 
@@ -387,14 +422,13 @@ def build(args: argparse.Namespace) -> int:
         else:
             ext = "zip" if kind == "extensions" else "apk"
             filename = f"{addon_id}-{meta['versionCode']}.{ext}"
-            artifact = artifacts_dir / addon_id / filename
+            artifact = artifacts_dir / release_tag / filename
             if kind == "extensions":
                 zip_extension(meta["_dir"], artifact)
             else:
                 build_service(meta, artifact)
             sha = sha256_file(artifact)
             size = artifact.stat().st_size
-            release_tag = f"addon-{addon_id}"
             current = {
                 "version": meta["version"],
                 "versionCode": meta["versionCode"],
@@ -419,6 +453,7 @@ def build(args: argparse.Namespace) -> int:
             "source": source,
             "icon": str(meta.get("icon", "")),
             "permissions": list(meta["permissions"]),
+            "release_tag": release_tag,
             "versions": versions,
         }
         write_json(manifest_path, record)
