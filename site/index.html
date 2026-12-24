@@ -4,66 +4,115 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Official add-ons for Jump Browser.">
-  <meta name="theme-color" content="#191b19">
+  <meta name="theme-color" content="#101210">
   <title>Jump Add-ons</title>
   <link rel="icon" href="assets/jump-icon.png" type="image/png">
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('jump-addons-theme');
+        var theme = saved === 'light' || saved === 'dark'
+          ? saved
+          : (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-theme', theme);
+      } catch (e) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      }
+    })();
+  </script>
   <link rel="stylesheet" href="style.css">
   <script src="app.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
 
-  <header class="hero">
-    <div class="wrap">
-      <div class="topbar">
-        <a class="brand" href="./" aria-label="Jump Add-ons home">
-          <img src="assets/jump-icon.png" width="32" height="32" alt="">
-          <span>Jump Add-ons</span>
-        </a>
-        <nav class="topnav" aria-label="Repository">
-          <a href="https://github.com/algehq/jump-addons">Source</a>
-          <a href="repo.json">repo.json</a>
-        </nav>
-      </div>
+  <svg class="sprite" aria-hidden="true">
+    <symbol id="icon-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+    <symbol id="icon-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="3"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></symbol>
+    <symbol id="icon-check" viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 7"/></symbol>
+    <symbol id="icon-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+    <symbol id="icon-moon" viewBox="0 0 24 24"><path d="M20 15.5A8.5 8.5 0 0 1 8.5 4 8.5 8.5 0 1 0 20 15.5Z"/></symbol>
+    <symbol id="icon-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/></symbol>
+    <symbol id="icon-extension" viewBox="0 0 24 24"><path d="M9.5 4.5h3A1.5 1.5 0 0 1 14 6v1h1.5A1.5 1.5 0 0 1 17 8.5v3h-1a1.5 1.5 0 0 0 0 3h1v3a1.5 1.5 0 0 1-1.5 1.5H6.5A1.5 1.5 0 0 1 5 17.5v-3h1a1.5 1.5 0 0 0 0-3H5V8.5A1.5 1.5 0 0 1 6.5 7H8.5V6a1.5 1.5 0 0 1 1-1.5Z"/></symbol>
+    <symbol id="icon-service" viewBox="0 0 24 24"><path d="M12 3.5 19 7v10l-7 3.5L5 17V7l7-3.5Z"/><path d="m5 7 7 3.5L19 7M12 10.5v10"/></symbol>
+    <symbol id="icon-download" viewBox="0 0 24 24"><path d="M12 4v11m0 0 4-4m-4 4-4-4M5 20h14"/></symbol>
+    <symbol id="icon-arrow" viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8"/></symbol>
+    <symbol id="icon-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="icon-source" viewBox="0 0 24 24"><path d="m9 7-5 5 5 5m6-10 5 5-5 5M13 5l-2 14"/></symbol>
+  </svg>
 
-      <div class="hero-body">
-        <h1>Add-ons for Jump.</h1>
-        <div class="install">
-          <p class="install-label">Copy this URL into Jump.</p>
-          <div class="repo-bar">
-            <code id="repo-url">loading…</code>
-            <button class="copy-button" id="copy-url" type="button">
-              <span id="copy-label">Copy</span>
-            </button>
-            <span class="sr-only" id="copy-status" aria-live="polite"></span>
-          </div>
-          <p class="hint">Settings → Add-ons → Add repository</p>
+  <header class="nav">
+    <div class="container nav-inner">
+      <a class="brand" href="./" aria-label="Jump Add-ons home">
+        <img src="assets/jump-icon.png" width="30" height="30" alt="">
+        <span class="brand-name">Jump</span>
+        <span class="brand-badge">Add-ons</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="https://github.com/algehq/jump-addons">Source</a>
+        <a href="repo.json">repo.json</a>
+      </nav>
+      <button class="icon-button" id="theme-toggle" type="button" aria-label="Toggle theme">
+        <svg class="theme-sun"><use href="#icon-sun"/></svg>
+        <svg class="theme-moon"><use href="#icon-moon"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <header class="hero">
+    <div class="container">
+      <h1>Official add-on repository for <span class="accent-text">Jump.</span></h1>
+      <label class="hero-search">
+        <svg aria-hidden="true"><use href="#icon-search"/></svg>
+        <span class="sr-only">Search add-ons</span>
+        <input id="search" type="search" autocomplete="off" placeholder="Search add-ons" disabled>
+        <button class="search-clear" id="search-clear" type="button" aria-label="Clear search" hidden>
+          <svg aria-hidden="true"><use href="#icon-close"/></svg>
+        </button>
+        <kbd aria-hidden="true">/</kbd>
+      </label>
+      <div class="hero-row">
+        <p class="stats" aria-live="polite">
+          <span><b id="stat-total">0</b> add-ons</span>
+          <span><b id="stat-ext">0</b> extensions</span>
+          <span><b id="stat-svc">0</b> services</span>
+        </p>
+        <div class="repo-strip">
+          <code id="repo-url">loading…</code>
+          <button class="copy-button" id="copy-url" type="button">
+            <svg class="copy-icon" aria-hidden="true"><use href="#icon-copy"/></svg>
+            <svg class="check-icon" aria-hidden="true"><use href="#icon-check"/></svg>
+            <span id="copy-label">Copy</span>
+          </button>
+          <span class="sr-only" id="copy-status" aria-live="polite"></span>
         </div>
       </div>
+      <p class="hero-hint">Add it in Jump under Settings → Add-ons → Add repository.</p>
     </div>
   </header>
 
   <main id="main" tabindex="-1">
-    <section class="wrap catalog" aria-labelledby="catalog-title">
-      <div class="catalog-head">
-        <div class="catalog-title-row">
-          <h2 id="catalog-title">Add-ons</h2>
-          <span class="catalog-count" id="catalog-count" aria-live="polite">Loading…</span>
+    <section class="container catalog" id="catalog" aria-labelledby="catalog-title">
+      <div class="toolbar">
+        <h2 class="sr-only" id="catalog-title">Catalog</h2>
+        <div class="tabs" role="group" aria-label="Filter by add-on type">
+          <button class="tab" type="button" data-filter="all" aria-pressed="true" disabled>
+            <svg aria-hidden="true"><use href="#icon-grid"/></svg>
+            <span>All</span>
+          </button>
+          <button class="tab" type="button" data-filter="extension" aria-pressed="false" disabled>
+            <svg aria-hidden="true"><use href="#icon-extension"/></svg>
+            <span>Extensions</span>
+          </button>
+          <button class="tab" type="button" data-filter="service" aria-pressed="false" disabled>
+            <svg aria-hidden="true"><use href="#icon-service"/></svg>
+            <span>Services</span>
+          </button>
         </div>
-        <div class="controls">
-          <label class="search">
-            <span class="sr-only">Search add-ons</span>
-            <input id="search" type="search" autocomplete="off" placeholder="Search" disabled>
-          </label>
-          <div class="filters" role="group" aria-label="Filter by type">
-            <button class="filter" type="button" data-filter="all" aria-pressed="true" disabled>All</button>
-            <button class="filter" type="button" data-filter="extension" aria-pressed="false" disabled>Extensions</button>
-            <button class="filter" type="button" data-filter="service" aria-pressed="false" disabled>Services</button>
-          </div>
-        </div>
+        <p class="result-count" id="result-count" aria-live="polite"></p>
       </div>
 
-      <div id="catalog-list" class="entries" aria-busy="true">
+      <div id="catalog-grid" class="grid" aria-busy="true">
         <p class="state-note">Loading add-ons…</p>
       </div>
       <p class="state-note" id="list-limit" hidden></p>
@@ -71,18 +120,27 @@
   </main>
 
   <footer class="footer">
-    <div class="wrap footer-inner">
-      <span>Jump Add-ons</span>
-      <nav class="footer-links" aria-label="Footer">
-        <a href="https://github.com/algehq/jump-addons">Source</a>
-        <a href="repo.json">repo.json</a>
-        <a href="https://github.com/algehq/jump-addons/blob/main/LICENSE">License</a>
-      </nav>
+    <div class="container">
+      <div class="footer-main">
+        <div class="footer-brand">
+          <img src="assets/jump-icon.png" width="28" height="28" alt="">
+          <div>
+            <strong>Jump Add-ons</strong>
+            <p>Official add-on repository for Jump Browser.</p>
+          </div>
+        </div>
+        <nav class="footer-links" aria-label="Footer">
+          <a href="https://github.com/algehq/jump-addons">Source</a>
+          <a href="repo.json">repo.json</a>
+          <a href="https://github.com/algehq/jump-addons/blob/main/LICENSE">License</a>
+        </nav>
+      </div>
+      <p class="footer-note">Service add-ons are signed Android apps. Permissions are shown before install.</p>
     </div>
   </footer>
 
   <noscript>
-    <div class="wrap noscript">
+    <div class="container noscript">
       Add <code>https://algehq.github.io/jump-addons/repo.json</code> in Jump, or open <a href="repo.json">repo.json</a>.
     </div>
   </noscript>

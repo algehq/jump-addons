@@ -12,21 +12,23 @@
     network: 'Network',
     'page.scripts': 'Page scripts'
   };
-  var ICONS = {
-    extension: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 4.5h3a1.5 1.5 0 0 1 1.5 1.5v1h1.5a1.5 1.5 0 0 1 1.5 1.5v3h-1a1.5 1.5 0 0 0 0 3h1v3a1.5 1.5 0 0 1-1.5 1.5H6.5A1.5 1.5 0 0 1 5 18v-3h1a1.5 1.5 0 0 0 0-3H5V8.5A1.5 1.5 0 0 1 6.5 7H8.5V6a1.5 1.5 0 0 1 1-1.5Z"/></svg>',
-    service: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 19 7v10l-7 3.5L5 17V7l7-3.5Z"/><path d="m5 7 7 3.5L19 7M12 10.5v10"/></svg>'
-  };
 
   var repoUrl = new URL('repo.json', window.location.href).href;
+  var root = document.documentElement;
   var repoUrlEl = document.getElementById('repo-url');
   var copyButton = document.getElementById('copy-url');
   var copyLabel = document.getElementById('copy-label');
   var copyStatus = document.getElementById('copy-status');
-  var catalogCount = document.getElementById('catalog-count');
-  var catalogList = document.getElementById('catalog-list');
-  var listLimit = document.getElementById('list-limit');
   var search = document.getElementById('search');
-  var filterButtons = Array.prototype.slice.call(document.querySelectorAll('.filter'));
+  var searchClear = document.getElementById('search-clear');
+  var resultCount = document.getElementById('result-count');
+  var catalogGrid = document.getElementById('catalog-grid');
+  var listLimit = document.getElementById('list-limit');
+  var statTotal = document.getElementById('stat-total');
+  var statExt = document.getElementById('stat-ext');
+  var statSvc = document.getElementById('stat-svc');
+  var themeToggle = document.getElementById('theme-toggle');
+  var filterButtons = Array.prototype.slice.call(document.querySelectorAll('.tab'));
 
   var allAddons = [];
   var activeFilter = 'all';
@@ -34,18 +36,20 @@
   var copyTimer = 0;
 
   repoUrlEl.textContent = repoUrl.replace(/^https?:\/\//, '');
-  copyButton.disabled = false;
+
+  initTheme();
 
   copyButton.addEventListener('click', function () {
     copyText(repoUrl).then(function () {
+      copyButton.classList.add('is-copied');
       copyLabel.textContent = 'Copied';
       copyStatus.textContent = 'Repository URL copied';
       window.clearTimeout(copyTimer);
       copyTimer = window.setTimeout(function () {
+        copyButton.classList.remove('is-copied');
         copyLabel.textContent = 'Copy';
-      }, 1600);
+      }, 1800);
     }).catch(function () {
-      copyLabel.textContent = 'Select';
       copyStatus.textContent = 'Could not copy automatically. Select the URL and copy it.';
       selectText(repoUrlEl);
     });
@@ -53,7 +57,30 @@
 
   search.addEventListener('input', function () {
     query = search.value.trim().toLowerCase();
+    searchClear.hidden = search.value.length === 0;
     render();
+  });
+
+  searchClear.addEventListener('click', function () {
+    search.value = '';
+    query = '';
+    searchClear.hidden = true;
+    search.focus();
+    render();
+  });
+
+  document.addEventListener('keydown', function (event) {
+    var target = event.target;
+    var typing = target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable);
+    if (event.key === '/' && !typing && !event.metaKey && !event.ctrlKey && !event.altKey) {
+      event.preventDefault();
+      search.focus();
+    } else if (event.key === 'Escape' && document.activeElement === search && search.value) {
+      search.value = '';
+      query = '';
+      searchClear.hidden = true;
+      render();
+    }
   });
 
   filterButtons.forEach(function (button) {
@@ -67,6 +94,27 @@
   });
 
   loadCatalog();
+
+  function initTheme() {
+    var current = root.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+    updateThemeButton(current);
+    themeToggle.addEventListener('click', function () {
+      current = current === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', current);
+      try {
+        localStorage.setItem('jump-addons-theme', current);
+      } catch (ignored) {
+        // Theme still applies for this page view.
+      }
+      updateThemeButton(current);
+    });
+  }
+
+  function updateThemeButton(theme) {
+    var next = theme === 'dark' ? 'light' : 'dark';
+    themeToggle.setAttribute('aria-label', 'Switch to ' + next + ' theme');
+    themeToggle.setAttribute('title', 'Switch to ' + next + ' theme');
+  }
 
   function copyText(text) {
     if (navigator.clipboard && window.isSecureContext) {
@@ -111,9 +159,9 @@
   }
 
   function loadCatalog() {
-    fetchJson(repoUrl).then(function (root) {
-      if (root && root.schema === 2 && Array.isArray(root.shards)) {
-        return Promise.all(root.shards.map(function (shard) {
+    fetchJson(repoUrl).then(function (catalog) {
+      if (catalog && catalog.schema === 2 && Array.isArray(catalog.shards)) {
+        return Promise.all(catalog.shards.map(function (shard) {
           return fetchJson(new URL(shard, repoUrl).href);
         })).then(function (shards) {
           return shards.reduce(function (addons, shard) {
@@ -121,10 +169,12 @@
           }, []);
         });
       }
-      return Array.isArray(root.addons) ? root.addons : [];
+      return Array.isArray(catalog.addons) ? catalog.addons : [];
     }).then(function (addons) {
       allAddons = addons.filter(function (addon) {
         return addon && addon.id && Array.isArray(addon.versions) && addon.versions.length > 0;
+      }).sort(function (a, b) {
+        return String(a.name || a.id).localeCompare(String(b.name || b.id));
       });
       allAddons.forEach(function (addon) {
         addon._latest = latestVersion(addon.versions);
@@ -137,18 +187,22 @@
           (addon._latest.permissions || []).join(' ')
         ].join(' ').toLowerCase();
       });
+      var extensions = allAddons.filter(function (addon) { return addon.type === 'extension'; }).length;
+      statTotal.textContent = String(allAddons.length);
+      statExt.textContent = String(extensions);
+      statSvc.textContent = String(allAddons.length - extensions);
       search.disabled = false;
       filterButtons.forEach(function (button) { button.disabled = false; });
       render();
     }).catch(function (error) {
-      catalogList.setAttribute('aria-busy', 'false');
-      catalogList.innerHTML = '';
+      catalogGrid.setAttribute('aria-busy', 'false');
+      catalogGrid.innerHTML = '';
       var note = document.createElement('p');
       note.className = 'state-note';
       note.setAttribute('role', 'alert');
       note.textContent = 'Could not load add-ons (' + error.message + ').';
-      catalogList.appendChild(note);
-      catalogCount.textContent = 'Unavailable';
+      catalogGrid.appendChild(note);
+      resultCount.textContent = '';
     });
   }
 
@@ -165,24 +219,26 @@
       return !query || addon._search.indexOf(query) !== -1;
     });
 
-    catalogCount.textContent = String(allAddons.length);
-    catalogList.setAttribute('aria-busy', 'false');
-    catalogList.innerHTML = '';
+    resultCount.textContent = filtered.length === allAddons.length
+      ? allAddons.length + (allAddons.length === 1 ? ' add-on' : ' add-ons')
+      : filtered.length + ' of ' + allAddons.length;
+    catalogGrid.setAttribute('aria-busy', 'false');
+    catalogGrid.innerHTML = '';
 
     if (filtered.length === 0) {
       var empty = document.createElement('p');
       empty.className = 'state-note';
-      empty.textContent = allAddons.length === 0 ? 'No add-ons yet.' : 'Nothing matches that search.';
-      catalogList.appendChild(empty);
+      empty.textContent = allAddons.length === 0 ? 'No add-ons published yet.' : 'No add-ons match your search.';
+      catalogGrid.appendChild(empty);
       listLimit.hidden = true;
       return;
     }
 
     var fragment = document.createDocumentFragment();
     filtered.slice(0, MAX_VISIBLE).forEach(function (addon) {
-      fragment.appendChild(renderEntry(addon));
+      fragment.appendChild(renderCard(addon));
     });
-    catalogList.appendChild(fragment);
+    catalogGrid.appendChild(fragment);
 
     if (filtered.length > MAX_VISIBLE) {
       listLimit.hidden = false;
@@ -192,69 +248,78 @@
     }
   }
 
-  function renderEntry(addon) {
-    var article = document.createElement('article');
-    article.className = 'entry';
-
+  function renderCard(addon) {
     var isService = addon.type === 'service';
-    var icon = document.createElement('div');
-    icon.className = 'entry-icon' + (isService ? ' is-service' : '');
-    icon.innerHTML = isService ? ICONS.service : ICONS.extension;
-    article.appendChild(icon);
+    var article = document.createElement('article');
+    article.className = 'card';
 
-    var body = document.createElement('div');
+    var top = document.createElement('div');
+    top.className = 'card-top';
+
+    var icon = document.createElement('div');
+    icon.className = 'card-icon' + (isService ? ' is-service' : '');
+    icon.innerHTML = '<svg aria-hidden="true"><use href="#icon-' + (isService ? 'service' : 'extension') + '"/></svg>';
+    top.appendChild(icon);
+
+    var titleWrap = document.createElement('div');
+    titleWrap.className = 'card-title';
     var title = document.createElement('h3');
     title.textContent = addon.name || addon.id;
-    body.appendChild(title);
-
-    if (addon.description) {
-      var desc = document.createElement('p');
-      desc.className = 'entry-desc';
-      desc.textContent = addon.description;
-      body.appendChild(desc);
-    }
-
-    var meta = document.createElement('p');
-    meta.className = 'entry-meta';
-    appendMeta(meta, isService ? 'Service' : 'Extension');
-    appendMeta(meta, 'v' + (addon._latest.version || '?'));
-
-    var permissions = Array.isArray(addon._latest.permissions) ? addon._latest.permissions : [];
-    if (permissions.length) {
-      appendMeta(meta, permissions.map(permissionLabel).join(', '));
-    }
-    body.appendChild(meta);
-    article.appendChild(body);
-
-    var actions = document.createElement('div');
-    actions.className = 'entry-actions';
+    titleWrap.appendChild(title);
+    var sub = document.createElement('p');
+    sub.textContent = (isService ? 'Service' : 'Extension') + ' · v' + (addon._latest.version || '?');
+    titleWrap.appendChild(sub);
+    top.appendChild(titleWrap);
 
     if (addon._latest.url) {
       var download = document.createElement('a');
-      download.className = 'download';
+      download.className = 'card-download';
       download.href = addon._latest.url;
-      download.textContent = 'Download';
       download.setAttribute('aria-label', 'Download ' + (addon.name || addon.id) + ' version ' + (addon._latest.version || ''));
-      actions.appendChild(download);
+      download.setAttribute('title', isService ? 'Download APK' : 'Download ZIP');
+      download.innerHTML = '<svg aria-hidden="true"><use href="#icon-download"/></svg>';
+      top.appendChild(download);
     }
+    article.appendChild(top);
+
+    if (addon.description) {
+      var desc = document.createElement('p');
+      desc.className = 'card-desc';
+      desc.textContent = addon.description;
+      article.appendChild(desc);
+    }
+
+    var foot = document.createElement('div');
+    foot.className = 'card-foot';
+
+    var permissions = Array.isArray(addon._latest.permissions) ? addon._latest.permissions : [];
+    var permissionWrap = document.createElement('div');
+    permissionWrap.className = 'permissions';
+    if (permissions.length) {
+      permissions.forEach(function (permission) {
+        var chip = document.createElement('span');
+        chip.className = 'permission';
+        chip.textContent = permissionLabel(permission);
+        permissionWrap.appendChild(chip);
+      });
+    } else {
+      var none = document.createElement('span');
+      none.className = 'permission is-empty';
+      none.textContent = 'No host permissions';
+      permissionWrap.appendChild(none);
+    }
+    foot.appendChild(permissionWrap);
 
     if (addon.source) {
       var source = document.createElement('a');
-      source.className = 'source-link';
+      source.className = 'card-source';
       source.href = addon.source;
-      source.textContent = 'Source';
       source.setAttribute('aria-label', 'Source for ' + (addon.name || addon.id));
-      actions.appendChild(source);
+      source.innerHTML = '<span>Source</span><svg aria-hidden="true"><use href="#icon-arrow"/></svg>';
+      foot.appendChild(source);
     }
-
-    article.appendChild(actions);
+    article.appendChild(foot);
     return article;
-  }
-
-  function appendMeta(parent, text) {
-    var span = document.createElement('span');
-    span.textContent = text;
-    parent.appendChild(span);
   }
 
   function permissionLabel(permission) {
