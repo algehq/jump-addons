@@ -2,8 +2,8 @@
 """Validate and build the Jump Add-ons source repository.
 
 The source repository is intentionally split into `extensions/` and `services/`.
-Built files are never written back into this repository: they are staged for the
-separate distribution repository.
+Built files are never committed to `main`: they are staged for GitHub Releases and a
+generated index branch.
 """
 
 from __future__ import annotations
@@ -38,7 +38,7 @@ SOURCE_URL_BASE = "https://github.com/algehq/jump-addons/tree/main"
 MAX_SHARD_BYTES = 180 * 1024
 MAX_SHARD_ADDONS = 100
 ADDONS_PER_RELEASE_BUCKET = 50
-DEFAULT_ARTIFACT_BASE_URL = "https://github.com/algehq/jump-addons-repo/releases/download"
+DEFAULT_ARTIFACT_BASE_URL = "https://github.com/algehq/jump-addons/releases/download"
 
 
 class BuildError(RuntimeError):

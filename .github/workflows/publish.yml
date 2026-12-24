@@ -1,0 +1,139 @@
+name: Publish add-ons
+
+on:
+  workflow_dispatch:
+    inputs:
+      schema:
+        description: Repository schema to generate (1 for current Jump)
+        required: true
+        default: "1"
+        type: choice
+        options:
+          - "1"
+          - "2"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish-addons
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Build, sign and publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    environment: addons-release
+    steps:
+      - name: Checkout source repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Set up JDK
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Prepare signing key
+        env:
+          ADDON_KEYSTORE_BASE64: ${{ secrets.ADDON_KEYSTORE_BASE64 }}
+        run: |
+          set -euo pipefail
+          if [ -z "${ADDON_KEYSTORE_BASE64:-}" ]; then
+            echo "::error::Missing ADDON_KEYSTORE_BASE64 in the addons-release environment"
+            exit 1
+          fi
+          umask 077
+          printf '%s' "$ADDON_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/addons-release.jks"
+          echo "ADDON_KEYSTORE_FILE=$RUNNER_TEMP/addons-release.jks" >> "$GITHUB_ENV"
+
+      - name: Restore generated repository branch
+        run: |
+          set -euo pipefail
+          rm -rf "$RUNNER_TEMP/dist"
+          remote="https://github.com/${GITHUB_REPOSITORY}.git"
+          if git ls-remote --exit-code --heads "$remote" repo >/dev/null 2>&1; then
+            git clone --depth 1 --branch repo "$remote" "$RUNNER_TEMP/dist"
+            rm -rf "$RUNNER_TEMP/dist/.git"
+          else
+            mkdir -p "$RUNNER_TEMP/dist"
+          fi
+
+      - name: Build changed add-ons
+        env:
+          ADDON_KEYSTORE_PASSWORD: ${{ secrets.ADDON_KEYSTORE_PASSWORD }}
+          ADDON_KEY_ALIAS: ${{ secrets.ADDON_KEY_ALIAS }}
+          ADDON_KEY_PASSWORD: ${{ secrets.ADDON_KEY_PASSWORD }}
+          SCHEMA: ${{ inputs.schema }}
+        run: |
+          set -euo pipefail
+          rm -rf "$RUNNER_TEMP/addon-artifacts"
+          python3 tools/jump_addons.py build \
+            --repo-dir "$RUNNER_TEMP/dist" \
+            --artifacts-dir "$RUNNER_TEMP/addon-artifacts" \
+            --artifact-base-url "https://github.com/${GITHUB_REPOSITORY}/releases/download" \
+            --schema "$SCHEMA"
+
+      - name: Upload immutable release assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          if [ ! -d "$RUNNER_TEMP/addon-artifacts" ]; then
+            exit 0
+          fi
+          shopt -s nullglob
+          for tag_dir in "$RUNNER_TEMP/addon-artifacts"/*; do
+            [ -d "$tag_dir" ] || continue
+            tag="$(basename "$tag_dir")"
+            if ! gh release view "$tag" >/dev/null 2>&1; then
+              gh release create "$tag" \
+                --title "Add-on artifacts $tag" \
+                --notes "Automated immutable release assets for Jump Add-ons." \
+                --latest=false
+            fi
+            for file in "$tag_dir"/*; do
+              [ -f "$file" ] || continue
+              name="$(basename "$file")"
+              if gh release view "$tag" --json assets --jq '.assets[].name' | grep -Fxq "$name"; then
+                check_dir="$(mktemp -d)"
+                gh release download "$tag" -p "$name" -D "$check_dir"
+                local_sha="$(sha256sum "$file" | awk '{print $1}')"
+                remote_sha="$(sha256sum "$check_dir/$name" | awk '{print $1}')"
+                rm -rf "$check_dir"
+                if [ "$local_sha" != "$remote_sha" ]; then
+                  echo "::error::Asset $name already exists with different content; bump versionCode"
+                  exit 1
+                fi
+              else
+                gh release upload "$tag" "$file"
+              fi
+            done
+          done
+          shopt -u nullglob
+
+      - name: Publish generated index snapshot
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/dist"
+          git init -b repo
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "chore(release): publish add-ons"
+          git push --force \
+            "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" \
+            repo
+
+      - name: Remove signing key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/addons-release.jks"

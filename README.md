@@ -1,11 +1,11 @@
 # Jump Add-ons source
 
-Source repository for official Jump Browser add-ons. This repository contains **only
-add-on source code and build tooling**. Built ZIPs/APKs and the Jump repository index are
-published to the separate distribution repository:
+Source repository for official Jump Browser add-ons. `main` contains **only add-on source
+code and build tooling**. Built ZIPs/APKs are published to this repository's GitHub
+Releases, and the generated Jump repository index is deployed from the isolated `repo`
+branch to GitHub Pages:
 
-- Distribution: <https://github.com/algehq/jump-addons-repo>
-- Add it in Jump: `https://github.com/algehq/jump-addons-repo`
+- Add-on repository URL in Jump: `https://algehq.github.io/jump-addons/repo.json`
 
 ## Layout
 
@@ -45,10 +45,11 @@ runtime service manifest, and the repository entry.
 
 ## Building and publishing
 
-Built files are never committed to this repository. Publishing is handled by the protected
-workflow in the distribution repository, which checks out a source commit, builds changed
-add-ons, signs service APKs, uploads versioned assets to GitHub Releases and updates the
-index.
+Built files are never committed to `main`. Publishing is handled by the protected
+`Publish add-ons` workflow in this repository, which builds changed add-ons, signs service
+APKs, uploads versioned assets to GitHub Releases and pushes a generated index snapshot to
+the `repo` branch. `repo` and its history contain generated output only and are never part
+of the source tree.
 
 Local preview of extension packaging:
 

@@ -14,12 +14,12 @@ key and do not sign pull requests.
 The key:
 
 - is generated once and stored as the protected GitHub Actions environment secret
-  `ADDON_KEYSTORE_BASE64` in `algehq/jump-addons-repo`;
+  `ADDON_KEYSTORE_BASE64` in `algehq/jump-addons`;
 - its passwords/alias are stored as environment secrets `ADDON_KEYSTORE_PASSWORD`,
   `ADDON_KEY_ALIAS` and `ADDON_KEY_PASSWORD`;
-- is injected only into the `addons-release` environment job of the distribution
-  repository's publish workflow;
-- is never stored in `jump-addons`, `jump-addons-repo` or Jump Browser;
+- is injected only into the `addons-release` environment job of the publish workflow in
+  `algehq/jump-addons`;
+- is never stored in any Git repository or in Jump Browser;
 - is backed up offline as an encrypted keystore in at least two safe places.
 
 Pull-request CI never has access to the signing environment and only builds debug APKs for
