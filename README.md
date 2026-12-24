@@ -5,6 +5,7 @@ code and build tooling**. Built ZIPs/APKs are published to this repository's Git
 Releases, and the generated Jump repository index is deployed from the isolated `repo`
 branch to GitHub Pages:
 
+- Landing page: <https://algehq.github.io/jump-addons/>
 - Add-on repository URL in Jump: `https://algehq.github.io/jump-addons/repo.json`
 
 ## Layout

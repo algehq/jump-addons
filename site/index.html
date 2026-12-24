@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Official add-ons for Jump Browser.">
+  <meta name="theme-color" content="#f5f6f3">
+  <title>Jump Add-ons</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="./" aria-label="Jump Add-ons home">
+        <span class="brand-mark" aria-hidden="true">J</span>
+        <span>Jump Add-ons</span>
+      </a>
+      <nav class="topnav" aria-label="Repository">
+        <a href="https://github.com/algehq/jump-addons">Source</a>
+        <a href="repo.json">repo.json</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <section class="wrap hero" aria-labelledby="page-title">
+      <h1 id="page-title">Add-ons for Jump.</h1>
+      <p class="hero-sub">Copy this URL into Jump.</p>
+      <div class="repo-bar">
+        <code id="repo-url">loading…</code>
+        <button class="copy-button" id="copy-url" type="button">
+          <span id="copy-label">Copy</span>
+        </button>
+        <span class="sr-only" id="copy-status" aria-live="polite"></span>
+      </div>
+      <p class="hint">Settings → Add-ons → Add repository</p>
+    </section>
+
+    <section class="wrap catalog" aria-labelledby="catalog-title">
+      <div class="catalog-head">
+        <div class="catalog-title-row">
+          <h2 id="catalog-title">Add-ons</h2>
+          <span class="catalog-count" id="catalog-count" aria-live="polite">Loading…</span>
+        </div>
+        <div class="controls">
+          <label class="search">
+            <span class="sr-only">Search add-ons</span>
+            <input id="search" type="search" autocomplete="off" placeholder="Search" disabled>
+          </label>
+          <div class="filters" role="group" aria-label="Filter by type">
+            <button class="filter" type="button" data-filter="all" aria-pressed="true" disabled>All</button>
+            <button class="filter" type="button" data-filter="extension" aria-pressed="false" disabled>Extensions</button>
+            <button class="filter" type="button" data-filter="service" aria-pressed="false" disabled>Services</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="catalog-list" class="entries" aria-busy="true">
+        <p class="state-note">Loading add-ons…</p>
+      </div>
+      <p class="state-note" id="list-limit" hidden></p>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <span>Jump Add-ons</span>
+      <nav class="footer-links" aria-label="Footer">
+        <a href="https://github.com/algehq/jump-addons">Source</a>
+        <a href="repo.json">repo.json</a>
+        <a href="https://github.com/algehq/jump-addons/blob/main/LICENSE">License</a>
+      </nav>
+    </div>
+  </footer>
+
+  <noscript>
+    <div class="wrap noscript">
+      Add <code>https://algehq.github.io/jump-addons/repo.json</code> in Jump, or open <a href="repo.json">repo.json</a>.
+    </div>
+  </noscript>
+</body>
+</html>

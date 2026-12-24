@@ -22,6 +22,10 @@ Jump consumes it at:
 https://algehq.github.io/jump-addons/repo.json
 ```
 
+The same snapshot also carries the static landing page from `site/`, served at
+`https://algehq.github.io/jump-addons/`. The page loads the catalog in the browser (supporting
+both schema 1 and sharded schema 2) and has no external dependencies.
+
 Binaries live in shared bucket GitHub Releases on this repository, not in Git history. Each
 release bucket holds at most 50 add-ons and all of their published versions, keeping the
 release list small at hundreds or thousands of add-ons:
@@ -38,7 +42,8 @@ and manually run the `Publish add-ons` workflow (protected environment `addons-r
 2. reuses already-published versions whose `versionCode` is unchanged;
 3. builds new versions (ZIPs, signed release APKs);
 4. uploads immutable assets to the bucket release;
-5. writes per-add-on manifests and the catalog;
+5. writes per-add-on manifests and the catalog and copies the static landing page from
+   `site/`;
 6. force-pushes a new single-commit snapshot to `repo`, which Pages deploys.
 
 The asset upload happens before the index snapshot push. Old versions are never overwritten

@@ -80,6 +80,11 @@ jobs:
             --artifact-base-url "https://github.com/${GITHUB_REPOSITORY}/releases/download" \
             --schema "$SCHEMA"
 
+      - name: Add landing page to generated snapshot
+        run: |
+          set -euo pipefail
+          cp -R site/. "$RUNNER_TEMP/dist/"
+
       - name: Upload immutable release assets
         env:
           GH_TOKEN: ${{ github.token }}
