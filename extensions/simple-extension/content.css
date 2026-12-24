@@ -1,0 +1,56 @@
+#jump-sample-addon {
+  position: fixed;
+  right: 14px;
+  bottom: 112px;
+  z-index: 2147483000;
+  font-family: -apple-system, system-ui, 'Segoe UI', Roboto, sans-serif;
+  font-size: 13px;
+  line-height: 1.4;
+  color: #f2f2f2;
+  pointer-events: auto;
+}
+#jump-sample-addon * {
+  box-sizing: border-box;
+}
+#jump-sample-toggle {
+  appearance: none;
+  border: 0;
+  border-radius: 999px;
+  padding: 8px 14px;
+  background: #c43e18;
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .28);
+  cursor: pointer;
+}
+#jump-sample-toggle:active {
+  transform: scale(.97);
+}
+#jump-sample-panel {
+  margin-top: 8px;
+  width: min(280px, calc(100vw - 28px));
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: #1e1e1e;
+  border: 1px solid rgba(255, 255, 255, .12);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, .35);
+  word-break: break-word;
+}
+#jump-sample-panel[hidden] {
+  display: none;
+}
+#jump-sample-panel .jump-sample-title {
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+#jump-sample-panel .jump-sample-url {
+  color: #b8b8b8;
+  font-size: 11px;
+  margin-bottom: 6px;
+  word-break: break-all;
+}
+#jump-sample-panel .jump-sample-meta {
+  color: #e06b47;
+  font-size: 12px;
+}

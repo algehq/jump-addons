@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "id": "dev.alge.sample.pagebadge",
+  "name": "Simple Extension",
+  "type": "extension",
+  "version": "1.0.0",
+  "versionCode": 1,
+  "apiVersion": 2,
+  "minJumpVersion": "0.11.0",
+  "description": "Adds a small floating page badge and an info panel with title, URL and word count.",
+  "permissions": [],
+  "changelog": "Initial release.",
+  "content_scripts": [
+    {
+      "matches": ["*://*/*"],
+      "run_at": "document_end",
+      "js": ["content.js"],
+      "css": ["content.css"]
+    }
+  ]
+}

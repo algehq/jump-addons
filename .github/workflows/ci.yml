@@ -1,0 +1,44 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Validate and compile
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up JDK
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Validate add-on sources
+        run: python3 tools/jump_addons.py validate
+
+      - name: Compile service add-ons (debug, unsigned)
+        run: ./gradlew --no-daemon assembleDebug
+
+      - name: Build extension preview
+        run: |
+          python3 tools/jump_addons.py build --skip-services \
+            --repo-dir "$RUNNER_TEMP/preview-repo" \
+            --artifacts-dir "$RUNNER_TEMP/preview-artifacts"
+          find "$RUNNER_TEMP/preview-artifacts" -type f -print

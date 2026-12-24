@@ -1,0 +1,76 @@
+plugins {
+    id 'com.android.application'
+}
+
+def addonMetaFile = file('addon.json')
+def addonMeta = new groovy.json.JsonSlurper().parse(addonMetaFile)
+def generatedAddonRes = layout.buildDirectory.dir('generated/addonManifest')
+
+android {
+    namespace 'dev.alge.jump.addon.scripts'
+    compileSdk 36
+
+    defaultConfig {
+        applicationId addonMeta.id
+        minSdk 26
+        targetSdk 36
+        versionCode addonMeta.versionCode as int
+        versionName addonMeta.version as String
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    buildFeatures {
+        aidl true
+    }
+
+    sourceSets {
+        main {
+            res.srcDirs += generatedAddonRes.get().asFile
+        }
+    }
+
+    signingConfigs {
+        release {
+            def ks = System.getenv('ADDON_KEYSTORE_FILE')
+            if (ks) {
+                storeFile file(ks)
+                storePassword System.getenv('ADDON_KEYSTORE_PASSWORD')
+                keyAlias System.getenv('ADDON_KEY_ALIAS')
+                keyPassword System.getenv('ADDON_KEY_PASSWORD')
+            }
+        }
+    }
+
+    buildTypes {
+        debug {
+            minifyEnabled false
+        }
+        release {
+            minifyEnabled false
+            if (System.getenv('ADDON_KEYSTORE_FILE')) {
+                signingConfig signingConfigs.release
+            }
+        }
+    }
+}
+
+def generateAddonManifest = tasks.register('generateAddonManifest') {
+    inputs.file(addonMetaFile)
+    outputs.dir(generatedAddonRes)
+    doLast {
+        def manifest = new LinkedHashMap(addonMeta)
+        manifest.remove('changelog')
+        manifest.remove('source')
+        def out = generatedAddonRes.get().file('raw/addon_manifest.json').asFile
+        out.parentFile.mkdirs()
+        out.setText(groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(manifest)) + '\n', 'UTF-8')
+    }
+}
+
+tasks.named('preBuild').configure {
+    dependsOn generateAddonManifest
+}

@@ -1,0 +1,26 @@
+pluginManagement {
+    repositories {
+        google()
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+
+rootProject.name = "jump-addons"
+
+def servicesDir = file("services")
+if (servicesDir.isDirectory()) {
+    servicesDir.listFiles().sort { it.name }.each { dir ->
+        if (dir.isDirectory() && new File(dir, "build.gradle").isFile()) {
+            include ":services:${dir.name}"
+        }
+    }
+}

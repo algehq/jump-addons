@@ -1,0 +1,71 @@
+# Jump Add-ons source
+
+Source repository for official Jump Browser add-ons. This repository contains **only
+add-on source code and build tooling**. Built ZIPs/APKs and the Jump repository index are
+published to the separate distribution repository:
+
+- Distribution: <https://github.com/algehq/jump-addons-repo>
+- Add it in Jump: `https://github.com/algehq/jump-addons-repo`
+
+## Layout
+
+Add-on types are kept strictly separate:
+
+```text
+extensions/    Extension add-ons (ZIP packages: addon.json + JS/CSS)
+services/      Service add-ons (Android APK modules)
+tools/         Validation, packaging and index generation
+docs/          Signing and release policy
+```
+
+Every add-on lives in its own directory under the directory for its type:
+
+```text
+extensions/<slug>/addon.json
+services/<slug>/addon.json
+```
+
+Do not place service source under `extensions/` or extension source under `services/`.
+The validator rejects a manifest whose `type` does not match its top-level directory.
+
+## Adding or updating an add-on
+
+1. Edit the source under `extensions/<slug>/` or `services/<slug>/`.
+2. Update `addon.json` (both `version` and `versionCode`).
+3. Set `changelog` in `addon.json` for that release.
+4. Run validation:
+
+   ```bash
+   python3 tools/jump_addons.py validate
+   ```
+
+For an extension, `addon.json` is the Jump extension manifest. For a service add-on,
+`addon.json` is the canonical metadata used for the APK version/package, the generated
+runtime service manifest, and the repository entry.
+
+## Building and publishing
+
+Built files are never committed to this repository. Publishing is handled by the protected
+workflow in the distribution repository, which checks out a source commit, builds changed
+add-ons, signs service APKs, uploads versioned assets to GitHub Releases and updates the
+index.
+
+Local preview of extension packaging:
+
+```bash
+python3 tools/jump_addons.py validate
+python3 tools/jump_addons.py build --skip-services \
+  --repo-dir /tmp/jump-addons-preview \
+  --artifacts-dir /tmp/jump-addons-artifacts
+```
+
+Local service builds need the signing environment described in [docs/SIGNING.md](docs/SIGNING.md).
+
+## Compatibility
+
+The current distribution index uses repository schema 1 so installed Jump versions can
+consume it. The tooling also supports generating a schema-2 sharded index for large
+repositories once the host supports it. Add-on API version is `2`.
+
+See [docs/RELEASING.md](docs/RELEASING.md) for the release flow and
+[docs/SIGNING.md](docs/SIGNING.md) for the service signing policy.
