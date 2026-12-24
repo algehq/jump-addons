@@ -19,6 +19,7 @@
   var copyButton = document.getElementById('copy-url');
   var copyLabel = document.getElementById('copy-label');
   var copyStatus = document.getElementById('copy-status');
+  var openRepo = document.getElementById('open-repo');
   var search = document.getElementById('search');
   var searchClear = document.getElementById('search-clear');
   var resultCount = document.getElementById('result-count');
@@ -36,6 +37,9 @@
   var copyTimer = 0;
 
   repoUrlEl.textContent = repoUrl.replace(/^https?:\/\//, '');
+  if (openRepo) {
+    openRepo.href = 'jump://addons/repo?url=' + encodeURIComponent(repoUrl);
+  }
 
   initTheme();
 
@@ -271,15 +275,6 @@
     titleWrap.appendChild(sub);
     top.appendChild(titleWrap);
 
-    if (addon._latest.url) {
-      var download = document.createElement('a');
-      download.className = 'card-download';
-      download.href = addon._latest.url;
-      download.setAttribute('aria-label', 'Download ' + (addon.name || addon.id) + ' version ' + (addon._latest.version || ''));
-      download.setAttribute('title', isService ? 'Download APK' : 'Download ZIP');
-      download.innerHTML = '<svg aria-hidden="true"><use href="#icon-download"/></svg>';
-      top.appendChild(download);
-    }
     article.appendChild(top);
 
     if (addon.description) {
@@ -319,6 +314,28 @@
       foot.appendChild(source);
     }
     article.appendChild(foot);
+
+    var actions = document.createElement('div');
+    actions.className = 'card-actions';
+
+    var install = document.createElement('a');
+    install.className = 'install-button';
+    install.href = 'jump://addons/install?repo=' + encodeURIComponent(repoUrl)
+      + '&id=' + encodeURIComponent(addon.id);
+    install.setAttribute('aria-label', 'Install ' + (addon.name || addon.id) + ' in Jump');
+    install.innerHTML = '<span>Install in Jump</span>';
+    actions.appendChild(install);
+
+    if (addon._latest.url) {
+      var download = document.createElement('a');
+      download.className = 'download-link';
+      download.href = addon._latest.url;
+      download.setAttribute('download', '');
+      download.setAttribute('aria-label', 'Download ' + (addon.name || addon.id) + ' ' + (isService ? 'APK' : 'ZIP') + ' manually');
+      download.innerHTML = '<svg aria-hidden="true"><use href="#icon-download"/></svg><span>Download ' + (isService ? 'APK' : 'ZIP') + '</span>';
+      actions.appendChild(download);
+    }
+    article.appendChild(actions);
     return article;
   }
 

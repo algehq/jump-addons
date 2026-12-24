@@ -455,6 +455,13 @@ h1 {
   background: var(--surface);
 }
 
+.repo-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
 .repo-strip code {
   min-width: 0;
   overflow: hidden;
@@ -466,23 +473,54 @@ h1 {
   font-size: 0.72rem;
 }
 
-.copy-button {
+.copy-button,
+.open-button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
-  width: 5.75rem;
   min-height: 2.1rem;
   flex-shrink: 0;
   padding: 0 var(--space-xs);
-  border: 0;
   border-radius: calc(var(--radius) - 4px);
-  background: var(--accent-bg);
-  color: var(--accent-ink);
   font-size: var(--step--1);
   font-weight: 600;
+  white-space: nowrap;
   cursor: pointer;
-  transition: background-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+  transition: background-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease);
+}
+
+.copy-button {
+  width: 5.75rem;
+  border: 0;
+  background: var(--accent-bg);
+  color: var(--accent-ink);
+}
+
+.open-button {
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--ink);
+}
+
+.open-button:hover {
+  border-color: var(--border-strong);
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+
+.open-button:active {
+  transform: translateY(1px);
+}
+
+.open-button svg {
+  width: 0.95rem;
+  height: 0.95rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.9;
 }
 
 .copy-button:hover {
@@ -681,32 +719,57 @@ h1 {
   font-size: 0.75rem;
 }
 
-.card-download {
-  display: inline-grid;
-  place-items: center;
-  width: 2.1rem;
-  height: 2.1rem;
-  flex-shrink: 0;
-  border: 1px solid var(--line-control);
-  border-radius: var(--radius-pill);
-  background: var(--surface-2);
-  color: var(--ink-2);
-  transition: border-color var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+.card-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  margin-top: var(--space-xs);
 }
 
-.card-download:hover {
-  border-color: transparent;
+.install-button,
+.download-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 2.3rem;
+  padding: 0 var(--space-s);
+  border-radius: calc(var(--radius) - 3px);
+  font-size: var(--step--1);
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background-color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+}
+
+.install-button {
+  flex: 1;
   background: var(--accent-bg);
   color: var(--accent-ink);
 }
 
-.card-download:active {
+.install-button:hover {
+  background: var(--accent-bg-hover);
+}
+
+.download-link {
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--ink-2);
+}
+
+.download-link:hover {
+  border-color: var(--border-strong);
+  color: var(--ink);
+}
+
+.install-button:active,
+.download-link:active {
   transform: translateY(1px);
 }
 
-.card-download svg {
-  width: 1rem;
-  height: 1rem;
+.download-link svg {
+  width: 0.9rem;
+  height: 0.9rem;
   fill: none;
   stroke: currentColor;
   stroke-linecap: round;
@@ -732,6 +795,7 @@ h1 {
   gap: var(--space-2xs);
   margin-top: auto;
   padding-top: var(--space-s);
+  padding-bottom: var(--space-2xs);
 }
 
 .permissions {
@@ -918,16 +982,33 @@ h1 {
 
   .repo-strip {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr);
     width: 100%;
+    gap: var(--space-2xs);
   }
 
   .repo-strip code {
-    padding-block: var(--space-2xs);
+    padding: var(--space-2xs) var(--space-2xs) 0;
+  }
+
+  .repo-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-2xs);
+    padding: 0 var(--space-2xs) var(--space-2xs);
   }
 
   .copy-button {
+    width: auto;
     min-height: 2.4rem;
+  }
+
+  .open-button {
+    min-height: 2.4rem;
+  }
+
+  .card-actions {
+    flex-wrap: wrap;
   }
 
   .toolbar {

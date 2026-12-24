@@ -79,15 +79,21 @@
         </p>
         <div class="repo-strip">
           <code id="repo-url">loading…</code>
-          <button class="copy-button" id="copy-url" type="button">
-            <svg class="copy-icon" aria-hidden="true"><use href="#icon-copy"/></svg>
-            <svg class="check-icon" aria-hidden="true"><use href="#icon-check"/></svg>
-            <span id="copy-label">Copy</span>
-          </button>
+          <div class="repo-actions">
+            <button class="copy-button" id="copy-url" type="button">
+              <svg class="copy-icon" aria-hidden="true"><use href="#icon-copy"/></svg>
+              <svg class="check-icon" aria-hidden="true"><use href="#icon-check"/></svg>
+              <span id="copy-label">Copy</span>
+            </button>
+            <a class="open-button" id="open-repo" href="jump://addons/repo">
+              <svg aria-hidden="true"><use href="#icon-arrow"/></svg>
+              <span>Open in Jump</span>
+            </a>
+          </div>
           <span class="sr-only" id="copy-status" aria-live="polite"></span>
         </div>
       </div>
-      <p class="hero-hint">Add it in Jump under Settings → Add-ons → Add repository.</p>
+      <p class="hero-hint">Tap <strong>Open in Jump</strong> to add the repository, or add it under Settings → Add-ons → Add repository. Install an add-on directly with <strong>Install in Jump</strong> or download it manually.</p>
     </div>
   </header>
 

@@ -8,6 +8,11 @@ branch to GitHub Pages:
 - Landing page: <https://algehq.github.io/jump-addons/>
 - Add-on repository URL in Jump: `https://algehq.github.io/jump-addons/repo.json`
 
+The landing page offers **Open in Jump** (`jump://addons/repo?url=...`) to add the
+repository, **Install in Jump** (`jump://addons/install?repo=...&id=...`) to install an
+add-on directly without adding the repository, and a manual download link for each
+extension ZIP or service APK.
+
 ## Layout
 
 Add-on types are kept strictly separate:
