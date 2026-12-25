@@ -60,12 +60,14 @@ public class McpActivity extends Activity {
     private TextView statusText;
     private TextView portText;
     private TextView endpointText;
+    private TextView lanText;
     private TextView tokenText;
     private TextView controlText;
     private TextView sessionText;
     private TextView serverStart;
     private TextView serverStop;
     private TextView copyEndpoint;
+    private TextView copyLan;
     private TextView copyToken;
     private TextView sessionStart;
     private TextView sessionStop;
@@ -244,6 +246,15 @@ public class McpActivity extends Activity {
         col.addView(endpointRow);
         divider(col);
 
+        lanText = tv("—", 12, pal.sub, false);
+        lanText.setTypeface(MONO);
+        LinearLayout lanRow = infoRow("Network endpoint", lanText);
+        copyLan = textButton("Copy");
+        copyLan.setOnClickListener(v -> copy(lanText.getText().toString()));
+        lanRow.addView(copyLan);
+        col.addView(lanRow);
+        divider(col);
+
         tokenText = tv("—", 12, pal.sub, false);
         tokenText.setTypeface(MONO);
         LinearLayout tokenRow = infoRow("Bearer token", tokenText);
@@ -344,7 +355,7 @@ public class McpActivity extends Activity {
         notice.setPadding(dp(16), dp(10), dp(16), 0);
         col.addView(notice);
 
-        TextView footer = tv("Loopback only · Bearer token required", 11.5f, pal.hint, false);
+        TextView footer = tv("Localhost and local network · Bearer token required", 11.5f, pal.hint, false);
         footer.setPadding(dp(16), dp(20), dp(16), 0);
         col.addView(footer);
 
@@ -519,11 +530,13 @@ public class McpActivity extends Activity {
         if (svc == null) {
             setStatus(false, "");
             set(endpointText, "—");
+            set(lanText, "—");
             set(tokenText, "—");
             setColor(controlText, pal.sub, "Add-on service is not running");
             setActionEnabled(serverStart, false);
             setActionEnabled(serverStop, false);
             setActionEnabled(copyEndpoint, false);
+            setActionEnabled(copyLan, false);
             setActionEnabled(copyToken, false);
             setActionEnabled(sessionStart, false);
             setActionEnabled(sessionStop, false);
@@ -536,6 +549,8 @@ public class McpActivity extends Activity {
             boolean running = s.optBoolean("running", false);
             setStatus(running, running ? String.valueOf(s.optInt("port", 0)) : "");
             set(endpointText, running ? s.optString("url", "—") : "—");
+            String lanUrl = s.optString("lanUrl", "");
+            set(lanText, running && !lanUrl.isEmpty() ? lanUrl : "Not available");
             String token = s.optString("token", "");
             set(tokenText, mask(token));
             String conn = s.optBoolean("controlBound", false)
@@ -547,6 +562,7 @@ public class McpActivity extends Activity {
             setActionEnabled(serverStart, !running);
             setActionEnabled(serverStop, running);
             setActionEnabled(copyEndpoint, running);
+            setActionEnabled(copyLan, running && !lanUrl.isEmpty());
             setActionEnabled(copyToken, !token.isEmpty());
             setActionEnabled(sessionStart, !sessionActive);
             setActionEnabled(sessionStop, sessionActive);
@@ -632,7 +648,8 @@ public class McpActivity extends Activity {
         if (text == null || text.isEmpty() || "—".equals(text)) return;
         ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
         if (cm != null) cm.setPrimaryClip(ClipData.newPlainText("MCP", text));
-        toast("Copied");
+        // Android 13+ shows its own clipboard confirmation; a second toast would duplicate it.
+        if (Build.VERSION.SDK_INT < 33) toast("Copied");
     }
 
     private void toast(String text) {

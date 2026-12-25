@@ -380,6 +380,7 @@ public class McpAddonService extends Service {
             if (running) {
                 o.put("port", s.port());
                 o.put("url", s.url());
+                o.put("lanUrl", s.lanUrl());
                 o.put("token", s.token());
             }
             boolean ctl;

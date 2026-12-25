@@ -9,14 +9,17 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.net.Inet4Address;
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
+import java.net.NetworkInterface;
 import java.net.ServerSocket;
 import java.net.Socket;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.SecureRandom;
 import java.util.Base64;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
@@ -48,7 +51,7 @@ final class McpServer {
             try {
                 ServerSocket s = new ServerSocket();
                 s.setReuseAddress(true);
-                s.bind(new InetSocketAddress(InetAddress.getByName("127.0.0.1"), p));
+                s.bind(new InetSocketAddress(p));
                 bound = s;
                 chosen = p;
                 break;
@@ -99,6 +102,38 @@ final class McpServer {
 
     String url() {
         return "http://127.0.0.1:" + port + "/mcp";
+    }
+
+    /** Endpoint reachable from the network the device is on, or "" when it has no LAN address. */
+    String lanUrl() {
+        String ip = lanAddress();
+        return ip.isEmpty() ? "" : "http://" + ip + ":" + port + "/mcp";
+    }
+
+    static String lanAddress() {
+        String fallback = "";
+        try {
+            for (NetworkInterface ni : Collections.list(NetworkInterface.getNetworkInterfaces())) {
+                try {
+                    if (!ni.isUp() || ni.isLoopback()) continue;
+                } catch (Throwable ignored) {
+                    continue;
+                }
+                String name = ni.getName() == null ? "" : ni.getName();
+                for (InetAddress addr : Collections.list(ni.getInetAddresses())) {
+                    if (!(addr instanceof Inet4Address) || addr.isLoopbackAddress()
+                            || addr.isLinkLocalAddress()) {
+                        continue;
+                    }
+                    String ip = addr.getHostAddress();
+                    if (ip == null || ip.isEmpty()) continue;
+                    if (name.startsWith("wlan") || name.startsWith("ap") || name.startsWith("eth")) return ip;
+                    if (fallback.isEmpty()) fallback = ip;
+                }
+            }
+        } catch (Throwable ignored) {
+        }
+        return fallback;
     }
 
     private void acceptLoop() {
@@ -253,7 +288,7 @@ final class McpServer {
                     result.put("capabilities", caps);
                     JSONObject info = new JSONObject();
                     info.put("name", "jump-mcp-addon");
-                    info.put("version", "1.3.0");
+                    info.put("version", "1.4.0");
                     result.put("serverInfo", info);
                     result.put("instructions", "Control the Jump Android browser. Start a session with browser_start_automation (visible or background), inspect with browser_get_page, drive the page with browser_click, browser_type and browser_eval, and notify the user with browser_toast.");
                     return rpcResult(id, result);
