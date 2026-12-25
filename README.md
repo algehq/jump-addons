@@ -78,5 +78,7 @@ The current distribution index uses repository schema 1 so installed Jump versio
 consume it. The tooling also supports generating a schema-2 sharded index for large
 repositories once the host supports it. Add-on API version is `2`.
 
-See [docs/RELEASING.md](docs/RELEASING.md) for the release flow and
-[docs/SIGNING.md](docs/SIGNING.md) for the service signing policy.
+See [docs/RELEASING.md](docs/RELEASING.md) for the release flow,
+[docs/SIGNING.md](docs/SIGNING.md) for the service signing policy, and the
+[Jump Browser add-on guide](https://github.com/algehq/jump/blob/master/ADDONS.md) for the
+host API, manifest format and permission reference.

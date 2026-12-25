@@ -33,3 +33,5 @@ Requirements:
 
 Service APKs for the official repository are signed by the protected release workflow.
 Contributors must not add signing keys to source. See [../docs/SIGNING.md](../docs/SIGNING.md).
+The host contract, lifecycle and `browser.control` commands are documented in the
+[Jump Browser add-on guide](https://github.com/algehq/jump/blob/master/ADDONS.md).

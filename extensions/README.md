@@ -21,5 +21,5 @@ Requirements:
 - `changelog` describes the current release for the store detail sheet.
 - Keep test/sample files out of the package; `README.md` and hidden files are not zipped.
 
-See `../ADDONS.md` in the Jump Browser repository for the complete extension API and
-permission reference.
+See the [Jump Browser add-on guide](https://github.com/algehq/jump/blob/master/ADDONS.md)
+for the complete extension API and permission reference.
