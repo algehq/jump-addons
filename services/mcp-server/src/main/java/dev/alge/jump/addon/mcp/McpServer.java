@@ -288,7 +288,7 @@ final class McpServer {
                     result.put("capabilities", caps);
                     JSONObject info = new JSONObject();
                     info.put("name", "jump-mcp-addon");
-                    info.put("version", "1.4.0");
+                    info.put("version", "1.4.1");
                     result.put("serverInfo", info);
                     result.put("instructions", "Control the Jump Android browser. Start a session with browser_start_automation (visible or background), inspect with browser_get_page, drive the page with browser_click, browser_type and browser_eval, and notify the user with browser_toast.");
                     return rpcResult(id, result);

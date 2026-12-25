@@ -53,6 +53,7 @@ public class McpActivity extends Activity {
     private boolean sessionActive;
     private String sessionMode = "visible";
     private String sessionUrl = "";
+    private String tokenValue = "";
     private int insetTop = -1;
     private int insetBottom = -1;
 
@@ -259,7 +260,7 @@ public class McpActivity extends Activity {
         tokenText.setTypeface(MONO);
         LinearLayout tokenRow = infoRow("Bearer token", tokenText);
         copyToken = textButton("Copy");
-        copyToken.setOnClickListener(v -> copy(tokenText.getText().toString()));
+        copyToken.setOnClickListener(v -> copy(tokenValue));
         tokenRow.addView(copyToken);
         col.addView(tokenRow);
 
@@ -532,6 +533,7 @@ public class McpActivity extends Activity {
             set(endpointText, "—");
             set(lanText, "—");
             set(tokenText, "—");
+            tokenValue = "";
             setColor(controlText, pal.sub, "Add-on service is not running");
             setActionEnabled(serverStart, false);
             setActionEnabled(serverStop, false);
@@ -552,6 +554,7 @@ public class McpActivity extends Activity {
             String lanUrl = s.optString("lanUrl", "");
             set(lanText, running && !lanUrl.isEmpty() ? lanUrl : "Not available");
             String token = s.optString("token", "");
+            tokenValue = token;
             set(tokenText, mask(token));
             String conn = s.optBoolean("controlBound", false)
                     ? "Jump connected" : "Jump not connected";
