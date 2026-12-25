@@ -33,7 +33,7 @@ PERMISSIONS = {
     "page.scripts",
 }
 EXTENSION_PERMISSIONS = PERMISSIONS - {"page.scripts"}
-SERVICE_PERMISSIONS = {"page.scripts", "browser.control"}
+SERVICE_PERMISSIONS = {"page.scripts", "browser.control", "browser.automation"}
 SOURCE_URL_BASE = "https://github.com/algehq/jump-addons/tree/main"
 MAX_SHARD_BYTES = 180 * 1024
 MAX_SHARD_ADDONS = 100

@@ -253,9 +253,9 @@ final class McpServer {
                     result.put("capabilities", caps);
                     JSONObject info = new JSONObject();
                     info.put("name", "jump-mcp-addon");
-                    info.put("version", "1.0.0");
+                    info.put("version", "1.1.0");
                     result.put("serverInfo", info);
-                    result.put("instructions", "Control the Jump Android browser. Use browser_get_page to inspect the active page and browser_list_tabs to see open tabs.");
+                    result.put("instructions", "Control the Jump Android browser. Start a session with browser_start_automation (visible or background), inspect with browser_get_page, and drive the page with browser_click, browser_type and browser_eval.");
                     return rpcResult(id, result);
                 }
                 case "ping":
@@ -270,6 +270,8 @@ final class McpServer {
                     JSONObject args = params.optJSONObject("arguments");
                     if (args == null) args = new JSONObject();
                     JSONObject result = callTool(name, args);
+                    McpAddonService.addLogLine(
+                            (result.optBoolean("isError", false) ? "✗ " : "✓ ") + name);
                     return rpcResult(id, result);
                 }
                 case "resources/list": {
@@ -318,6 +320,26 @@ final class McpServer {
         tools.put(tool("browser_eval", "Evaluate a JavaScript expression in the active page and return its result.",
                 schema(new JSONObject().put("expression", prop("string", "JavaScript expression to evaluate")),
                         new String[]{"expression"})));
+        tools.put(tool("browser_new_tab", "Open a new tab, optionally in the background.",
+                schema(new JSONObject()
+                        .put("url", prop("string", "URL to open (default: homepage)"))
+                        .put("background", prop("boolean", "Open without switching to it"))
+                        .put("incognito", prop("boolean", "Open an incognito tab")),
+                        new String[]{})));
+        tools.put(tool("browser_close_tab", "Close a tab by index (default: the active tab).",
+                schema(new JSONObject().put("index", prop("integer", "Tab index")), new String[]{})));
+        tools.put(tool("browser_activate_tab", "Switch to a tab by index.",
+                schema(new JSONObject().put("index", prop("integer", "Tab index")),
+                        new String[]{"index"})));
+        tools.put(tool("browser_start_automation", "Start an automation session. Visible mode shows the real Jump browser; background mode keeps the same session alive without the browser on screen.",
+                schema(new JSONObject()
+                        .put("mode", prop("string", "visible or background"))
+                        .put("url", prop("string", "Optional URL to load")),
+                        new String[]{})));
+        tools.put(tool("browser_stop_automation", "Stop the current automation session.",
+                schema(new JSONObject(), new String[]{})));
+        tools.put(tool("browser_automation_status", "Report the current automation session mode and tab.",
+                schema(new JSONObject(), new String[]{})));
         return tools;
     }
 
@@ -387,6 +409,31 @@ final class McpServer {
                 case "browser_eval":
                     cmd.put("cmd", "eval");
                     cmd.put("expression", args.optString("expression", ""));
+                    break;
+                case "browser_new_tab":
+                    cmd.put("cmd", "new_tab");
+                    cmd.put("url", args.optString("url", "about:home"));
+                    cmd.put("background", args.optBoolean("background", false));
+                    cmd.put("incognito", args.optBoolean("incognito", false));
+                    break;
+                case "browser_close_tab":
+                    cmd.put("cmd", "close_tab");
+                    if (args.has("index")) cmd.put("index", args.optInt("index", -1));
+                    break;
+                case "browser_activate_tab":
+                    cmd.put("cmd", "activate_tab");
+                    cmd.put("index", args.optInt("index", -1));
+                    break;
+                case "browser_start_automation":
+                    cmd.put("cmd", "automation_start");
+                    cmd.put("mode", args.optString("mode", "visible"));
+                    cmd.put("url", args.optString("url", ""));
+                    break;
+                case "browser_stop_automation":
+                    cmd.put("cmd", "automation_stop");
+                    break;
+                case "browser_automation_status":
+                    cmd.put("cmd", "automation_status");
                     break;
                 default:
                     return toolResult("Unknown tool: " + name, true);

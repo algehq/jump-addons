@@ -1,20 +1,29 @@
 package dev.alge.jump.addon.mcp;
 
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
 import android.app.Service;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.ServiceConnection;
 import android.os.Binder;
+import android.os.Build;
 import android.os.Handler;
 import android.os.IBinder;
 import android.os.Looper;
+import android.os.PowerManager;
 
 import org.json.JSONObject;
 
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayDeque;
+import java.util.Deque;
+import java.util.UUID;
 
 import dev.alge.jump.addon.IJumpAddonService;
 import dev.alge.jump.addon.IJumpBrowserControl;
@@ -23,7 +32,75 @@ import dev.alge.jump.addon.IJumpBrowserControl;
 public class McpAddonService extends Service {
     public static final String HOST_PACKAGE = "dev.alge.jump";
     public static final String ACTION_BROWSER_CONTROL = "dev.alge.jump.action.BROWSER_CONTROL";
+    static final String ACTION_FOREGROUND = "dev.alge.jump.addon.mcp.FOREGROUND";
+    static final String ACTION_STOP_FOREGROUND = "dev.alge.jump.addon.mcp.STOP_FOREGROUND";
+    static final String PREFS = "mcp";
+    static final String PREF_MODE = "automation_mode";
 
+    private static final String CHANNEL = "mcp_automation";
+    private static final int NOTIF_ID = 41;
+    private static final int LOG_MAX = 60;
+
+    private static volatile McpAddonService sInstance;
+    private static String sUiToken;
+    private static long sUiTokenTime;
+
+    private final Deque<String> log = new ArrayDeque<>();
+    private PowerManager.WakeLock wakeLock;
+
+    static McpAddonService instance() {
+        return sInstance;
+    }
+
+    static String createUiToken() {
+        String token = UUID.randomUUID().toString().replace("-", "");
+        sUiToken = token;
+        sUiTokenTime = System.currentTimeMillis();
+        return token;
+    }
+
+    static boolean consumeUiToken(String token) {
+        if (token == null || sUiToken == null || !sUiToken.equals(token)) return false;
+        if (System.currentTimeMillis() - sUiTokenTime > 60000L) return false;
+        sUiToken = null;
+        return true;
+    }
+
+    static void addLogLine(String line) {
+        McpAddonService s = sInstance;
+        if (s != null) s.addLog(line);
+    }
+
+    private synchronized void addLog(String line) {
+        if (line == null || line.trim().isEmpty()) return;
+        String stamp = new java.text.SimpleDateFormat("HH:mm:ss", java.util.Locale.US)
+                .format(new java.util.Date());
+        log.addFirst(stamp + "  " + line);
+        while (log.size() > LOG_MAX) log.removeLast();
+    }
+
+    synchronized String logText() {
+        if (log.isEmpty()) return "No activity yet.";
+        StringBuilder sb = new StringBuilder();
+        for (String line : log) {
+            if (sb.length() > 0) sb.append('\n');
+            sb.append(line);
+        }
+        return sb.toString();
+    }
+
+    synchronized void clearLog() {
+        log.clear();
+    }
+
+    String mode() {
+        return getSharedPreferences(PREFS, MODE_PRIVATE).getString(PREF_MODE, "visible");
+    }
+
+    void setMode(String mode) {
+        getSharedPreferences(PREFS, MODE_PRIVATE).edit()
+                .putString(PREF_MODE, "background".equals(mode) ? "background" : "visible").apply();
+    }
     private final Handler main = new Handler(Looper.getMainLooper());
     private String manifestJson = "";
     private final Object controlLock = new Object();
@@ -83,7 +160,7 @@ public class McpAddonService extends Service {
 
         @Override
         public String createUiToken() {
-            return null;
+            return callerIsJump() ? McpAddonService.createUiToken() : null;
         }
 
         @Override
@@ -107,11 +184,98 @@ public class McpAddonService extends Service {
     }
 
     @Override
+    public void onCreate() {
+        super.onCreate();
+        sInstance = this;
+    }
+
+    @Override
     public IBinder onBind(Intent intent) {
         if (intent == null || !"dev.alge.jump.action.ADDON_SERVICE".equals(intent.getAction())) return null;
         // Caller authorization happens in each AIDL method: onBind may run under the
         // system's binder identity, while method calls carry the actual host uid.
         return stub;
+    }
+
+    @Override
+    public int onStartCommand(Intent intent, int flags, int startId) {
+        String action = intent == null ? null : intent.getAction();
+        if (ACTION_STOP_FOREGROUND.equals(action)) {
+            stopForegroundNow();
+            return START_NOT_STICKY;
+        }
+        if (ACTION_FOREGROUND.equals(action)) {
+            startForegroundNow();
+            return START_STICKY;
+        }
+        return START_STICKY;
+    }
+
+    static void startServerFromUi() {
+        McpAddonService s = sInstance;
+        if (s != null) s.startAddon();
+    }
+
+    static void stopServerFromUi() {
+        McpAddonService s = sInstance;
+        if (s != null) s.stopAddon();
+    }
+
+    static void startForegroundFromUi(Context c) {
+        Intent i = new Intent(c, McpAddonService.class).setAction(ACTION_FOREGROUND);
+        if (Build.VERSION.SDK_INT >= 26) c.startForegroundService(i);
+        else c.startService(i);
+    }
+
+    static void stopForegroundFromUi(Context c) {
+        c.startService(new Intent(c, McpAddonService.class).setAction(ACTION_STOP_FOREGROUND));
+    }
+
+    private void startForegroundNow() {
+        NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+        if (nm != null && Build.VERSION.SDK_INT >= 26) {
+            NotificationChannel ch = new NotificationChannel(CHANNEL, "Browser automation",
+                    NotificationManager.IMPORTANCE_LOW);
+            ch.setDescription("Keeps an MCP-controlled Jump session running in the background");
+            ch.setShowBadge(false);
+            nm.createNotificationChannel(ch);
+        }
+        PendingIntent stop = PendingIntent.getService(this, 1,
+                new Intent(this, McpAddonService.class).setAction(ACTION_STOP_FOREGROUND),
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        Notification.Builder b = Build.VERSION.SDK_INT >= 26
+                ? new Notification.Builder(this, CHANNEL)
+                : new Notification.Builder(this);
+        b.setSmallIcon(R.drawable.ic_stat_mcp)
+                .setContentTitle("Jump automation running")
+                .setContentText("MCP server is controlling Jump in the background")
+                .setOngoing(true)
+                .addAction(0, "Stop", stop);
+        startForeground(NOTIF_ID, b.build());
+        try {
+            PowerManager pm = (PowerManager) getSystemService(POWER_SERVICE);
+            if (pm != null && (wakeLock == null || !wakeLock.isHeld())) {
+                wakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "jump:mcp-automation");
+                wakeLock.setReferenceCounted(false);
+                wakeLock.acquire();
+            }
+        } catch (Throwable ignored) {
+        }
+        addLog("Background automation service started");
+    }
+
+    private void stopForegroundNow() {
+        try {
+            if (wakeLock != null && wakeLock.isHeld()) wakeLock.release();
+        } catch (Throwable ignored) {
+        }
+        wakeLock = null;
+        try {
+            if (Build.VERSION.SDK_INT >= 24) stopForeground(STOP_FOREGROUND_REMOVE);
+            else stopForeground(true);
+        } catch (Throwable ignored) {
+        }
+        addLog("Background automation service stopped");
     }
 
     private boolean callerIsJump() {
@@ -204,7 +368,7 @@ public class McpAddonService extends Service {
         }
     }
 
-    private String stateJson() {
+    String stateJson() {
         McpServer s;
         synchronized (this) {
             s = server;
@@ -224,6 +388,8 @@ public class McpAddonService extends Service {
             }
             o.put("controlBound", ctl);
             o.put("error", lastError == null ? "" : lastError);
+            o.put("mode", mode());
+            o.put("log", logText());
         } catch (Throwable ignored) {
         }
         return o.toString();
@@ -238,6 +404,8 @@ public class McpAddonService extends Service {
     @Override
     public void onDestroy() {
         stopAddon();
+        stopForegroundNow();
+        sInstance = null;
         super.onDestroy();
     }
 
