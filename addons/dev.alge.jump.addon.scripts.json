@@ -1,0 +1,27 @@
+{
+  "description": "Run user scripts on matching pages.",
+  "icon": "source",
+  "id": "dev.alge.jump.addon.scripts",
+  "name": "Userscripts",
+  "permissions": [
+    "page.scripts"
+  ],
+  "release_tag": "artifacts-000",
+  "source": "https://github.com/algehq/jump-addons/tree/main/services/userscripts",
+  "type": "service",
+  "versions": [
+    {
+      "apiVersion": 2,
+      "changelog": "Added add-on icon metadata.",
+      "minJumpVersion": "0.12.0",
+      "permissions": [
+        "page.scripts"
+      ],
+      "sha256": "8b1eaf090a834f44f44bc355e5896521a845f37dcf9db10e185dc4cf9287fc9b",
+      "size": 37525,
+      "url": "https://github.com/algehq/jump-addons/releases/download/artifacts-000/dev.alge.jump.addon.scripts-4.apk",
+      "version": "1.0.3",
+      "versionCode": 4
+    }
+  ]
+}

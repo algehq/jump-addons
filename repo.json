@@ -1,0 +1,86 @@
+{
+  "addons": [
+    {
+      "description": "Control Jump Browser from an AI agent over a local MCP endpoint.",
+      "icon": "source",
+      "id": "dev.alge.jump.addon.mcp",
+      "name": "MCP Server",
+      "permissions": [
+        "browser.control",
+        "browser.automation"
+      ],
+      "release_tag": "artifacts-000",
+      "source": "https://github.com/algehq/jump-addons/tree/main/services/mcp-server",
+      "type": "service",
+      "versions": [
+        {
+          "apiVersion": 2,
+          "changelog": "Copy the full bearer token from the control screen.",
+          "minJumpVersion": "0.19.0",
+          "permissions": [
+            "browser.control",
+            "browser.automation"
+          ],
+          "sha256": "7c2ebed70ea7ea95cdf8f80ec6c2abd5890340c445f78972c25ecbb9ba43cca2",
+          "size": 41697,
+          "url": "https://github.com/algehq/jump-addons/releases/download/artifacts-000/dev.alge.jump.addon.mcp-6.apk",
+          "version": "1.4.1",
+          "versionCode": 6
+        }
+      ]
+    },
+    {
+      "description": "Run user scripts on matching pages.",
+      "icon": "source",
+      "id": "dev.alge.jump.addon.scripts",
+      "name": "Userscripts",
+      "permissions": [
+        "page.scripts"
+      ],
+      "release_tag": "artifacts-000",
+      "source": "https://github.com/algehq/jump-addons/tree/main/services/userscripts",
+      "type": "service",
+      "versions": [
+        {
+          "apiVersion": 2,
+          "changelog": "Added add-on icon metadata.",
+          "minJumpVersion": "0.12.0",
+          "permissions": [
+            "page.scripts"
+          ],
+          "sha256": "8b1eaf090a834f44f44bc355e5896521a845f37dcf9db10e185dc4cf9287fc9b",
+          "size": 37525,
+          "url": "https://github.com/algehq/jump-addons/releases/download/artifacts-000/dev.alge.jump.addon.scripts-4.apk",
+          "version": "1.0.3",
+          "versionCode": 4
+        }
+      ]
+    },
+    {
+      "description": "Adds a small floating page badge and an info panel with title, URL and word count.",
+      "icon": "",
+      "id": "dev.alge.sample.pagebadge",
+      "name": "Simple Extension",
+      "permissions": [],
+      "release_tag": "artifacts-000",
+      "source": "https://github.com/algehq/jump-addons/tree/main/extensions/simple-extension",
+      "type": "extension",
+      "versions": [
+        {
+          "apiVersion": 2,
+          "changelog": "Initial release.",
+          "minJumpVersion": "0.11.0",
+          "permissions": [],
+          "sha256": "c1b246341a71d7e03662304da60756663e14a15d88fb618a23b682fcc2988e55",
+          "size": 1702,
+          "url": "https://github.com/algehq/jump-addons/releases/download/artifacts-000/dev.alge.sample.pagebadge-1.zip",
+          "version": "1.0.0",
+          "versionCode": 1
+        }
+      ]
+    }
+  ],
+  "homepage": "https://github.com/algehq/jump-addons",
+  "name": "Jump Add-ons",
+  "schema": 1
+}
