@@ -253,9 +253,9 @@ final class McpServer {
                     result.put("capabilities", caps);
                     JSONObject info = new JSONObject();
                     info.put("name", "jump-mcp-addon");
-                    info.put("version", "1.1.0");
+                    info.put("version", "1.3.0");
                     result.put("serverInfo", info);
-                    result.put("instructions", "Control the Jump Android browser. Start a session with browser_start_automation (visible or background), inspect with browser_get_page, and drive the page with browser_click, browser_type and browser_eval.");
+                    result.put("instructions", "Control the Jump Android browser. Start a session with browser_start_automation (visible or background), inspect with browser_get_page, drive the page with browser_click, browser_type and browser_eval, and notify the user with browser_toast.");
                     return rpcResult(id, result);
                 }
                 case "ping":
@@ -340,6 +340,10 @@ final class McpServer {
                 schema(new JSONObject(), new String[]{})));
         tools.put(tool("browser_automation_status", "Report the current automation session mode and tab.",
                 schema(new JSONObject(), new String[]{})));
+        tools.put(tool("browser_toast", "Show a short message in Jump's in-app toast while the browser is visible.",
+                schema(new JSONObject()
+                        .put("text", prop("string", "Message to show")),
+                        new String[]{"text"})));
         return tools;
     }
 
@@ -434,6 +438,10 @@ final class McpServer {
                     break;
                 case "browser_automation_status":
                     cmd.put("cmd", "automation_status");
+                    break;
+                case "browser_toast":
+                    cmd.put("cmd", "toast");
+                    cmd.put("text", args.optString("text", ""));
                     break;
                 default:
                     return toolResult("Unknown tool: " + name, true);

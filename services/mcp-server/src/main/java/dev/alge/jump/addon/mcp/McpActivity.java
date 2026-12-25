@@ -30,7 +30,6 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import org.json.JSONObject;
 
@@ -68,6 +67,10 @@ public class McpActivity extends Activity {
     private TextView serverStop;
     private TextView copyEndpoint;
     private TextView copyToken;
+    private TextView sessionStart;
+    private TextView sessionStop;
+    private TextView copyLog;
+    private TextView clearLog;
     private LinearLayout modeVisible;
     private LinearLayout modeBackground;
     private TextView logView;
@@ -276,12 +279,12 @@ public class McpActivity extends Activity {
         updateModeUi();
 
         LinearLayout sessionButtons = buttonRow();
-        TextView start = textButton("Start session");
-        start.setOnClickListener(v -> startSession());
-        TextView stop = textButton("Stop session");
-        stop.setOnClickListener(v -> stopSession());
-        sessionButtons.addView(start);
-        sessionButtons.addView(stop);
+        sessionStart = textButton("Start session");
+        sessionStart.setOnClickListener(v -> startSession());
+        sessionStop = textButton("Stop session");
+        sessionStop.setOnClickListener(v -> stopSession());
+        sessionButtons.addView(sessionStart);
+        sessionButtons.addView(sessionStop);
         col.addView(sessionButtons);
 
         LinearLayout openRow = actionRow("Open Jump", "No session", this::launchJump);
@@ -324,13 +327,14 @@ public class McpActivity extends Activity {
         col.addView(logView, llp);
 
         LinearLayout logButtons = buttonRow();
-        TextView copyLog = textButton("Copy");
+        copyLog = textButton("Copy");
         copyLog.setOnClickListener(v -> copy(logText()));
-        TextView clearLog = textButton("Clear");
+        clearLog = textButton("Clear");
         clearLog.setOnClickListener(v -> {
             McpAddonService s = McpAddonService.instance();
             if (s != null) s.clearLog();
             refreshLog();
+            refresh();
         });
         logButtons.addView(copyLog);
         logButtons.addView(clearLog);
@@ -517,10 +521,12 @@ public class McpActivity extends Activity {
             set(endpointText, "—");
             set(tokenText, "—");
             setColor(controlText, pal.sub, "Add-on service is not running");
-            serverStart.setAlpha(0.5f);
-            serverStop.setAlpha(0.5f);
-            copyEndpoint.setAlpha(0.4f);
-            copyToken.setAlpha(0.4f);
+            setActionEnabled(serverStart, false);
+            setActionEnabled(serverStop, false);
+            setActionEnabled(copyEndpoint, false);
+            setActionEnabled(copyToken, false);
+            setActionEnabled(sessionStart, false);
+            setActionEnabled(sessionStop, false);
             updateSessionText("");
             refreshLog();
             return;
@@ -538,10 +544,12 @@ public class McpActivity extends Activity {
             String error = s.optString("error", "");
             setColor(controlText, error.isEmpty() ? pal.sub : pal.bad,
                     error.isEmpty() ? conn : error);
-            serverStart.setAlpha(running ? 0.5f : 1f);
-            serverStop.setAlpha(running ? 1f : 0.5f);
-            copyEndpoint.setAlpha(running ? 1f : 0.4f);
-            copyToken.setAlpha(token.isEmpty() ? 0.4f : 1f);
+            setActionEnabled(serverStart, !running);
+            setActionEnabled(serverStop, running);
+            setActionEnabled(copyEndpoint, running);
+            setActionEnabled(copyToken, !token.isEmpty());
+            setActionEnabled(sessionStart, !sessionActive);
+            setActionEnabled(sessionStop, sessionActive);
             updateSessionText(sessionUrl);
         } catch (Throwable ignored) {
         }
@@ -549,7 +557,21 @@ public class McpActivity extends Activity {
     }
 
     private void refreshLog() {
-        set(logView, logText());
+        String text = logText();
+        set(logView, text);
+        boolean hasLog = !"No activity yet.".equals(text);
+        setActionEnabled(copyLog, hasLog);
+        setActionEnabled(clearLog, hasLog);
+    }
+
+    /** Dims and truly disables an action so tapping it does nothing. */
+    private void setActionEnabled(TextView view, boolean enabled) {
+        if (view == null) return;
+        if (view.isEnabled() != enabled) view.setEnabled(enabled);
+        if (view.isClickable() != enabled) view.setClickable(enabled);
+        if (view.isFocusable() != enabled) view.setFocusable(enabled);
+        float alpha = enabled ? 1f : 0.4f;
+        if (view.getAlpha() != alpha) view.setAlpha(alpha);
     }
 
     private String logText() {
@@ -607,17 +629,14 @@ public class McpActivity extends Activity {
     }
 
     private void copy(String text) {
-        if (text == null || text.isEmpty() || "—".equals(text)) {
-            toast("Nothing to copy");
-            return;
-        }
+        if (text == null || text.isEmpty() || "—".equals(text)) return;
         ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
         if (cm != null) cm.setPrimaryClip(ClipData.newPlainText("MCP", text));
         toast("Copied");
     }
 
     private void toast(String text) {
-        Toast.makeText(this, text, Toast.LENGTH_SHORT).show();
+        AddonToast.show(this, text);
     }
 
     // ---- row builders -------------------------------------------------------------------
